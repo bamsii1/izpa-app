@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Java 17 kur
+      - name: Java 21 kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Paketleri yukle ve web projesini derle
         run: |
