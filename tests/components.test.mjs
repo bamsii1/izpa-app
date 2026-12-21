@@ -41,13 +41,13 @@ const { Report, Settings,  CameraPanel } = await import('../src/Panels.tsx')
 const e = { p: initial.products[0], m: initial.markets[0], id: 'test', price: 200, at: Date.now() }
 const d = { ...initial, entries: [e] }
 const render = (c, props = {}) => renderToStaticMarkup(createElement(c, props))
-test('Üç sekme ve başlangıç uyarısı', () => {
+test('Ana ekranda ilçe kapsamı', () => {
   const html = render(App)
   for (const word of [
     'Kontrol',
     'Pazarlar',
     'Denetim',
-    'API durumunu gör',
+    'Tüm ilçeler',
     'Fotoğraf Ekle','Başvurularım',
     'Domates Salkım',
     'Fiyatı Karşılaştır',
@@ -99,4 +99,15 @@ test('İZPA başlığı ve yedi ayrı meyve fotoğrafı',async()=>{
  assert.equal(photos.length,7)
  assert.equal(new Set(photos.map(s=>s.match(/background-position:([^"]+)/)[1])).size,7)
  assert.match(render(App),/<h1>İZPA<\/h1>/)
+})
+
+test('İlçe filtresi ve Ayarlar',async()=>{
+const {marketSort}=await import('../src/UI.tsx')
+const {districts,restore}=await import('../src/model.ts')
+assert.equal(new Set(districts).size,30)
+assert.equal(marketSort(d.markets,{...d,district:'Tümü'}).length,d.markets.length)
+assert.ok(marketSort(d.markets,{...d,district:'Konak'}).every(x=>x.district==='Konak'))
+assert.equal(restore(JSON.stringify({...d,district:'Tümü'})).district,'Tümü')
+assert.doesNotMatch(render(App),/API durumunu gör|Başlangıç referansı/)
+assert.match(render(Settings,{d}),/Başlangıç referansı kullanılıyor/)
 })

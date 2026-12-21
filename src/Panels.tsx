@@ -174,7 +174,7 @@ export function Settings({
         {[['hal', 'API durumu ve güncelleme']].map(([key, label]) => (
           <button className="row" key={key} onClick={() => go(key)}>
             <Database size={18} />
-            <span className="grow">{label}</span>
+            <span className="grow">{label}<small className="block">{d.products.some(x=>x.source==='Referans')?'Başlangıç referansı kullanılıyor':'Kayıtlı hal verileri'}</small></span>
             <ChevronRight size={18} />
           </button>
         ))}

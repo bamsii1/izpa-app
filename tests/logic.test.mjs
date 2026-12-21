@@ -62,7 +62,7 @@ test('Son yedi gün, aynı ilçe ve eksik üründe yalnızca bilinen ara toplam'
     ],
     basket: { [pid(p)]: 0.5, [pid(initial.products[1])]: 1 },
   }
-  const b = basketTotals(d)
+  assert.equal(basketTotals({...d,district:'Tümü'}).price,130);const b = basketTotals({...d,district:m.district})
   assert.equal(b.missing, 1)
   assert.equal(b.price, 70)
   assert.equal(b.covered, 45)

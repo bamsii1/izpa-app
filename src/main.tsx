@@ -38,6 +38,7 @@ import {
   iso,
 } from './model.ts'
 import { decimal, refresh, apply } from './api.ts'
+import {districts} from './model.ts'
 import { Complaints } from './Complaints'
 import { native, plugin } from './platform'
 import { smart } from './engine'
@@ -299,9 +300,9 @@ export function App() {
       if (back) Promise.resolve(back).then((x) => x.remove())
     }
   }, [])
-  const districtList = [...new Set(d.markets.map((x) => x.district))].sort((a, b) =>
+  const districtList = ['Tümü', ...[...new Set([...districts,...d.markets.map(x=>x.district)])].filter(x=>x!=='Tümü').sort((a,b)=>
     a.localeCompare(b, 'tr'),
-  )
+  )]
   const choices = search.trim()
     ? [
         ...new Set([
@@ -349,13 +350,9 @@ export function App() {
           {tab === 0 ? (
             <>
               <div className="status">
-                <span className="truncate">{d.district}</span>
-                <span className="dot" /> <span>{days[now]}</span>
-                <button className="date" onClick={() => open('hal')}>
-                  <CalendarDays size={14} />
-                  Hal · {dateText(active.date)}
-                  <ChevronDown size={13} />
-                </button>
+                <span className="truncate">{d.district==='Tümü'?'Tüm ilçeler':d.district}</span>
+                <span className="dot"  /> <span>{days[now]}</span>
+<span className="date" style={{display:'inline-flex',alignItems:'center',height:44}}><CalendarDays size={14}/>{reference?'Referans':'Hal'} · {dateText(active.date)}</span>
               </div>
               <section className="card quick">
                 <div className="hero">
@@ -449,21 +446,7 @@ export function App() {
                   </button>
                 </div>
               </section>
-              {reference ? (
-                <button className="notice" onClick={() => open('hal')}>
-                  <Info size={18} />
-                  <span>Başlangıç referansı · {loading ? 'Güncelleniyor…' : 'API durumunu gör'}</span>
-                  <ChevronRight size={17} />
-                </button>
-              ) : (
-                <button className="notice" onClick={() => open('hal')}>
-                  <Database size={16} />
-                  {active.source} ·{' '}
-                  {active.date === iso() ? 'Bugünün hal verisi' : 'Hal tarihi ' + dateText(active.date)}
-                  {d.products.some((x) => x.source === 'Referans') ? ' · Kısmen referans' : ''}
-                  <ChevronRight size={16} />
-                </button>
-              )}
+
               <div className="between listTitle">
                 <h2>Hal fiyatları</h2>
                 <small>{products.length} ürün</small>
@@ -538,17 +521,15 @@ export function App() {
                     </button>
                   ))}
               </div>
-              <button className="secondary" onClick={() => open('hal')}>
-                Pazar verilerini güncelle
-              </button>
+<p>Liste tüm ilçeleri içerir. Pazar bilgileri, cihazda bulunan son veriye göre gösterilir.</p>
             </>
           )}
           {panel === 'market' && (
             <>
-              <SearchBox value={search} set={setSearch} hint={d.district + ' içinde pazar ara'} />
+              <SearchBox value={search} set={setSearch} hint={d.district==='Tümü'?'İlçe, pazar veya mahalle ara':d.district + ' içinde pazar ara'} />
               <div className="list">
                 {ms
-                  .filter((x) => norm(x.name + ' ' + x.address).includes(norm(search)))
+                  .filter((x) => norm(x.name + ' ' + x.district+' '+x.address).includes(norm(search)))
                   .map((x) => (
                     <button key={mid(x)} className="row" onClick={() => chooseMarket(x)}>
                       <Store size={19} />
@@ -557,7 +538,8 @@ export function App() {
                     </button>
                   ))}
               </div>
-              <p>Günler haftalık takvime göredir. Seçili ilçe: {d.district}.</p>
+              {!ms.length&&<p>Bu ilçe için kayıtlı pazar yok. Ayarlar’dan verileri güncelleyebilirsin.</p>}
+              <p>Günler haftalık takvime göredir. {d.district==='Tümü'?'Tüm ilçeler':d.district}.</p>
             </>
           )}
           {panel === 'product' && (

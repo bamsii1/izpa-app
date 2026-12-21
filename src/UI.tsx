@@ -282,7 +282,7 @@ export function Comparison({
 export function marketSort(ms: Market[], d: Data, today = dayIndex()) {
   const score = (m: Market) => 2 * Number(m.days.includes(today)) + Number(d.favorites.includes(mid(m)))
   return ms
-    .filter((m) => m.district === d.district)
+    .filter((m) => d.district==='Tümü'||m.district === d.district)
     .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'tr'))
 }
 export function MarketName({ m }: { m: Market }) {
@@ -314,7 +314,7 @@ export function Markets({
   const ms = marketSort(d.markets, d).filter(
     (m) =>
       (day === 'Tümü' || m.days.includes(day === 'Bugün' ? dayIndex() : shortDays.indexOf(day))) &&
-      norm(m.name + ' ' + m.address).includes(norm(q)),
+      norm(m.name+' '+m.district+' '+m.address).includes(norm(q)),
   )
   const totals = basketTotals(d)
   function step(p: Product, by: number) {
@@ -330,7 +330,7 @@ export function Markets({
       {tab === 'Pazar Yerleri' ? (
         <>
           <div className="between">
-            <h2>{d.district} pazarları</h2>
+            <h2>{d.district==='Tümü'?'Tüm ilçeler':d.district+' pazarları'}</h2>
             <span className="badge">{ms.length} pazar</span>
           </div>
           <SearchBox value={q} set={setQ} hint="Pazar veya mahalle ara" />
@@ -402,7 +402,7 @@ export function Markets({
               <h2>Haftalık sepet</h2>
               <ShoppingBasket className="blue" />
             </div>
-            <p>{d.district} · Son 7 günün tezgâh ortalamaları</p>
+            <p>{d.district==='Tümü'?'Tüm ilçeler':d.district} · Son 7 günün tezgâh ortalamaları</p>
             <div className="between">
               <span>Hal taban – tavan</span>
               <b>

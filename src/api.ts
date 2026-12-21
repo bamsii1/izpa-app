@@ -185,6 +185,6 @@ export function apply(d: Data, r: Awaited<ReturnType<typeof refresh>>) {
     products,
     markets,
     marketAPI: !!r.places.length || d.marketAPI,
-    district: markets.some((m) => m.district === d.district) ? d.district : markets[0].district,
+    district:d.district,
   }
 }

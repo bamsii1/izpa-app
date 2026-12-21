@@ -1,3 +1,4 @@
+export const districts='Aliağa,Balçova,Bayındır,Bayraklı,Bergama,Beydağ,Bornova,Buca,Çeşme,Çiğli,Dikili,Foça,Gaziemir,Güzelbahçe,Karabağlar,Karaburun,Karşıyaka,Kemalpaşa,Kınık,Kiraz,Konak,Menderes,Menemen,Narlıdere,Ödemiş,Seferihisar,Selçuk,Tire,Torbalı,Urla'.split(',')
 export const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
 export const shortDays = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 export const groups = ['Sebze', 'Meyve', 'Balık'] as const
@@ -101,7 +102,7 @@ export function basketTotals(d: Data) {
     hi += n * p.hi
     const es = d.entries.filter(
       (e) =>
-        e.m.district === d.district && pid(e.p) === pid(p) && iso(e.at) >= week && iso(e.at) <= iso(),
+        (d.district==='Tümü'||e.m.district === d.district) && pid(e.p) === pid(p) && iso(e.at) >= week && iso(e.at) <= iso(),
     )
     if (es.length) {
       price += n * avg(es.map((e) => e.price))
@@ -211,7 +212,7 @@ const locations: [string, string, string, number[]][] = [
 ]
 export const initial: Data = {
   v: 1,
-  district: 'Konak',
+  district: 'Tümü',
   dark: false,
   threshold: 50,
   marketAPI: false,
@@ -266,7 +267,7 @@ export function restore(s: string): Data {
     !d.products.every(product) ||
     !Array.isArray(d.markets) ||
     !d.markets.every(market) ||
-    !d.markets.some((m) => m.district === d.district) ||
+    !d.markets.length || (d.district!=='Tümü'&&!districts.includes(d.district)&&!d.markets.some((m) => m.district === d.district)) ||
     !Array.isArray(d.entries) ||
     !d.entries.every(
       (e) =>
