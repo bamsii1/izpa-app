@@ -1,0 +1,1 @@
+{"appId": "tr.izmir.halpazar", "appName": "İZPA", "webDir": "dist", "backgroundColor": "#F4F7FA", "android": {"allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto"}, "plugins": {"CapacitorHttp": {"enabled": true}}}
