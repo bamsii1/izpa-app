@@ -2,32 +2,34 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
+    name: Build Debug APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Depoyu indir
+      - name: Kodu indir (Checkout)
         uses: actions/checkout@v4
 
-      - name: Node.js kur
+      - name: Node.js 22 Kur
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Java 21 kur
+      - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Paketleri yukle ve web projesini derle
-        run: |
-          npm install
-          npm run build
+      - name: Bağımlılıkları yükle (npm install)
+        run: npm install
+
+      - name: Web projesini derle (Build)
+        run: npm run build
 
       - name: Android platformunu ekle ve senkronize et
         run: |
@@ -36,14 +38,20 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Debug APK olustur
+      - name: Özel Android scriptini çalıştır (varsa)
+        run: |
+          if [ -f "scripts/android.mjs" ]; then
+            node scripts/android.mjs || true
+          fi
+
+      - name: Gradle ile Debug APK oluştur
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: APK dosyasini kaydet
+      - name: APK dosyasını Artifact olarak yükle
         uses: actions/upload-artifact@v4
         with:
-          name: IZPA-debug-apk
+          name: IZPA-app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
